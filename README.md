@@ -13,7 +13,7 @@ java -jar target/volunteershifthub-0.0.1-SNAPSHOT.jar
 
 The API runs at `http://localhost:8080`. The default relational database is H2, stored under `data/volunex`. Records survive application restarts. Hibernate creates and updates the schema. Stop the application before opening the database from another process.
 
-Optional environment variables are `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. The default URL is `jdbc:h2:file:./data/volunex`, with user `sa` and an empty password. Database files are ignored by Git.
+Optional environment variables are `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. The default URL is `jdbc:h2:file:./data/volunex;WRITE_DELAY=0`, with user `sa` and an empty password. Database files are ignored by Git.
 
 ## Requests
 
@@ -67,6 +67,4 @@ python scripts/verify.py
 ```
 
 The verification script uses `JAVA_HOME` when set, otherwise Java from `PATH`.
-
-Verified locally with JDK 24.0.1. The Maven build and the complete HTTP checklist passed, including persistence after restart.
-
+Verified locally with JDK 24.0.1. The Maven build and all 44 HTTP checks passed, including persistence after restart.

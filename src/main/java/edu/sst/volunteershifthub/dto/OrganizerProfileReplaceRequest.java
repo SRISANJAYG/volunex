@@ -1,7 +1,10 @@
 package edu.sst.volunteershifthub.dto;
 
 import java.util.Set;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
 
 public record OrganizerProfileReplaceRequest(
         @NotBlank @Size(max = 255) String name,

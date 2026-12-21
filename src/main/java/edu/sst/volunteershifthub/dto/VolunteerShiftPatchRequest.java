@@ -1,7 +1,9 @@
 package edu.sst.volunteershifthub.dto;
 
 import java.util.Set;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record VolunteerShiftPatchRequest(
         @Size(max = 255) String title,

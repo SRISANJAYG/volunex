@@ -1,20 +1,26 @@
 package edu.sst.volunteershifthub.service;
 
-import edu.sst.volunteershifthub.dto.*;
-import edu.sst.volunteershifthub.entity.*;
-import edu.sst.volunteershifthub.repository.*;
+import edu.sst.volunteershifthub.dto.VolunteerShiftCreateRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftPatchRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftReplaceRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftResponse;
+import edu.sst.volunteershifthub.entity.OrganizerProfile;
+import edu.sst.volunteershifthub.entity.VolunteerShift;
+import edu.sst.volunteershifthub.repository.OrganizerProfileRepository;
+import edu.sst.volunteershifthub.repository.VolunteerShiftRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.dao.DataIntegrityViolationException;
-import java.util.*;
+import java.util.List;
 
 @Service
 @Transactional
 public class VolunteerShiftService {
     private final VolunteerShiftRepository repository;
     private final OrganizerProfileRepository profiles;
+
     public VolunteerShiftService(VolunteerShiftRepository repository, OrganizerProfileRepository profiles) {
         this.repository = repository;
         this.profiles = profiles;
@@ -25,38 +31,38 @@ public class VolunteerShiftService {
     }
 
     public VolunteerShiftResponse create(VolunteerShiftCreateRequest request) {
-        var entity = new VolunteerShift();
-        entity.setTitle(request.title());
-        entity.setDescription(request.description());
-        entity.setTags(request.tags());
-        entity.setOwner(owner(request.ownerId()));
-        return save(entity);
+        var shift = new VolunteerShift();
+        shift.setTitle(request.title());
+        shift.setDescription(request.description());
+        shift.setTags(request.tags());
+        shift.setOwner(owner(request.ownerId()));
+        return save(shift);
     }
 
     public VolunteerShiftResponse replace(Long id, VolunteerShiftReplaceRequest request) {
-        var entity = require(id);
-        entity.setTitle(request.title());
-        entity.setDescription(request.description());
-        entity.setTags(request.tags());
-        entity.setOwner(owner(request.ownerId()));
-        return save(entity);
+        var shift = require(id);
+        shift.setTitle(request.title());
+        shift.setDescription(request.description());
+        shift.setTags(request.tags());
+        shift.setOwner(owner(request.ownerId()));
+        return save(shift);
     }
 
     public VolunteerShiftResponse patch(Long id, VolunteerShiftPatchRequest request) {
-        var entity = require(id);
+        var shift = require(id);
         if (request.title() != null) {
-            entity.setTitle(request.title());
+            shift.setTitle(request.title());
         }
         if (request.description() != null) {
-            entity.setDescription(request.description());
+            shift.setDescription(request.description());
         }
         if (request.tags() != null) {
-            entity.setTags(request.tags());
+            shift.setTags(request.tags());
         }
         if (request.ownerId() != null) {
-            entity.setOwner(owner(request.ownerId()));
+            shift.setOwner(owner(request.ownerId()));
         }
-        return save(entity);
+        return save(shift);
     }
 
     public VolunteerShiftResponse findById(Long id) {
@@ -80,24 +86,24 @@ public class VolunteerShiftService {
         return repository.findByOwner_Id(id).stream().map(this::response).toList();
     }
 
-    private VolunteerShiftResponse save(VolunteerShift entity) {
-        if (entity.getTitle() == null || entity.getTitle().isBlank()) {
+    private VolunteerShiftResponse save(VolunteerShift shift) {
+        if (shift.getTitle() == null || shift.getTitle().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "title is required");
         }
-        if (entity.getDescription() == null || entity.getDescription().isBlank()) {
+        if (shift.getDescription() == null || shift.getDescription().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "description is required");
         }
-        if (entity.getTags() == null || entity.getTags().isEmpty()) {
+        if (shift.getTags() == null || shift.getTags().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tags are required");
         }
         try {
-            return response(repository.saveAndFlush(entity));
+            return response(repository.saveAndFlush(shift));
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Conflicting record", exception);
         }
     }
 
-    private VolunteerShiftResponse response(VolunteerShift entity) {
-        return new VolunteerShiftResponse(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getTags(), entity.getOwner().getId());
+    private VolunteerShiftResponse response(VolunteerShift shift) {
+        return new VolunteerShiftResponse(shift.getId(), shift.getTitle(), shift.getDescription(), shift.getTags(), shift.getOwner().getId());
     }
 }

@@ -1,19 +1,25 @@
 package edu.sst.volunteershifthub.service;
 
-import edu.sst.volunteershifthub.dto.*;
-import edu.sst.volunteershifthub.entity.*;
-import edu.sst.volunteershifthub.repository.*;
+import edu.sst.volunteershifthub.dto.OrganizerProfileCreateRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfilePatchRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfileReplaceRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfileResponse;
+import edu.sst.volunteershifthub.entity.OrganizerProfile;
+import edu.sst.volunteershifthub.repository.OrganizerProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.dao.DataIntegrityViolationException;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 @Service
 @Transactional
 public class OrganizerProfileService {
     private final OrganizerProfileRepository repository;
+
     public OrganizerProfileService(OrganizerProfileRepository repository) {
         this.repository = repository;
     }
@@ -23,38 +29,38 @@ public class OrganizerProfileService {
     }
 
     public OrganizerProfileResponse create(OrganizerProfileCreateRequest request) {
-        var entity = new OrganizerProfile();
-        entity.setName(request.name());
-        entity.setEmail(request.email());
-        entity.setMission(request.mission());
-        entity.setTags(request.tags());
-        return save(entity);
+        var profile = new OrganizerProfile();
+        profile.setName(request.name());
+        profile.setEmail(request.email());
+        profile.setMission(request.mission());
+        profile.setTags(request.tags());
+        return save(profile);
     }
 
     public OrganizerProfileResponse replace(Long id, OrganizerProfileReplaceRequest request) {
-        var entity = require(id);
-        entity.setName(request.name());
-        entity.setEmail(request.email());
-        entity.setMission(request.mission());
-        entity.setTags(request.tags());
-        return save(entity);
+        var profile = require(id);
+        profile.setName(request.name());
+        profile.setEmail(request.email());
+        profile.setMission(request.mission());
+        profile.setTags(request.tags());
+        return save(profile);
     }
 
     public OrganizerProfileResponse patch(Long id, OrganizerProfilePatchRequest request) {
-        var entity = require(id);
+        var profile = require(id);
         if (request.name() != null) {
-            entity.setName(request.name());
+            profile.setName(request.name());
         }
         if (request.email() != null) {
-            entity.setEmail(request.email());
+            profile.setEmail(request.email());
         }
         if (request.mission() != null) {
-            entity.setMission(request.mission());
+            profile.setMission(request.mission());
         }
         if (request.tags() != null) {
-            entity.setTags(request.tags());
+            profile.setTags(request.tags());
         }
-        return save(entity);
+        return save(profile);
     }
 
     public OrganizerProfileResponse findById(Long id) {
@@ -69,32 +75,32 @@ public class OrganizerProfileService {
         return repository.findDistinctByTag(tag).stream().map(this::response).toList();
     }
 
-    private OrganizerProfileResponse save(OrganizerProfile entity) {
-        if (entity.getName() == null || entity.getName().isBlank()) {
+    private OrganizerProfileResponse save(OrganizerProfile profile) {
+        if (profile.getName() == null || profile.getName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "name is required");
         }
-        if (entity.getEmail() == null || entity.getEmail().isBlank()) {
+        if (profile.getEmail() == null || profile.getEmail().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "email is required");
         }
-        if (entity.getMission() == null || entity.getMission().isBlank()) {
+        if (profile.getMission() == null || profile.getMission().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "mission is required");
         }
-        if (entity.getTags() == null || entity.getTags().isEmpty()) {
+        if (profile.getTags() == null || profile.getTags().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tags are required");
         }
-        entity.setEmail(entity.getEmail().trim().toLowerCase(Locale.ROOT));
-        var existing = repository.findByEmailIgnoreCase(entity.getEmail());
-        if (existing.isPresent() && !Objects.equals(existing.get().getId(), entity.getId())) {
+        profile.setEmail(profile.getEmail().trim().toLowerCase(Locale.ROOT));
+        var existing = repository.findByEmailIgnoreCase(profile.getEmail());
+        if (existing.isPresent() && !Objects.equals(existing.get().getId(), profile.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
         try {
-            return response(repository.saveAndFlush(entity));
+            return response(repository.saveAndFlush(profile));
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Conflicting record", exception);
         }
     }
 
-    private OrganizerProfileResponse response(OrganizerProfile entity) {
-        return new OrganizerProfileResponse(entity.getId(), entity.getName(), entity.getEmail(), entity.getMission(), entity.getTags());
+    private OrganizerProfileResponse response(OrganizerProfile profile) {
+        return new OrganizerProfileResponse(profile.getId(), profile.getName(), profile.getEmail(), profile.getMission(), profile.getTags());
     }
 }

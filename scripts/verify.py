@@ -8,7 +8,7 @@ def request(method, path, body=None, status=200):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request('http://localhost:18080/api/' + path, data=data, method=method, headers={'Content-Type':'application/json'})
     try:
-        response = urllib.request.urlopen(req)
+        response = urllib.request.urlopen(req, timeout=10)
     except urllib.error.HTTPError as error:
         response = error
     result = json.loads(response.read())
@@ -20,7 +20,7 @@ def start(directory, log):
     process = subprocess.Popen([java, '-jar', jar, '--server.port=18080'], cwd=directory, stdout=log, stderr=log)
     for _ in range(90):
         try:
-            urllib.request.urlopen('http://localhost:18080/api/profiles')
+            urllib.request.urlopen('http://localhost:18080/api/profiles', timeout=2)
             return process
         except Exception:
             if process.poll() is not None: raise RuntimeError('Application exited; inspect log')
@@ -41,6 +41,8 @@ with tempfile.TemporaryDirectory(prefix='volunex-check-') as directory:
                 assert len(request('GET',route)) == 1
                 assert request('GET',f'{route}/{identifier}')['id'] == identifier
                 assert request('PUT',f'{route}/{identifier}',body)['id'] == identifier
+                expected = {**body, 'id':identifier}
+                assert request('GET',f'{route}/{identifier}') == expected
                 before = request('GET',f'{route}/{identifier}')
                 patched = request('PATCH',f'{route}/{identifier}',{field:'Changed'})
                 assert patched == {**before, field:'Changed'}
@@ -51,15 +53,22 @@ with tempfile.TemporaryDirectory(prefix='volunex-check-') as directory:
                 request('GET',route+'/999999',status=404)
                 request('PUT',route+'/999999',body,status=404)
                 request('PATCH',route+'/999999',{},404)
+                request('GET',route+'/search?tag=',status=400)
+                request('GET',route+'/search',status=400)
                 request('POST',route,{},400)
                 request('PUT',f'{route}/{identifier}',{},400)
                 request('PATCH',f'{route}/{identifier}',{field:''},400)
                 request('PATCH',f'{route}/{identifier}',{'tags':[]},400)
+            request('POST','profiles',{**profile,'email':'invalid'},400)
+            request('POST','listings',{**shift,'tags':['']},400)
             request('POST','profiles',{**profile,'email':profile['email'].upper()},409)
             second = request('POST','profiles',{**profile,'email':'other@example.test'},201)['id']
             request('PATCH',f'profiles/{second}',{'email':profile['email']},409)
+            request('PUT',f'profiles/{second}',profile,409)
+            assert request('GET',f'profiles/{second}')['email'] == 'other@example.test'
             request('POST','listings',{**shift,'ownerId':999999},404)
             request('PATCH',f'listings/{listing}',{'ownerId':999999},404)
+            request('PUT',f'listings/{listing}',{**shift,'ownerId':999999},404)
             assert len(request('GET',f'listings/by-owner/{owner}')) == 1
             assert request('GET',f'listings/by-owner/{second}') == []
             request('GET','listings/by-owner/999999',status=404)

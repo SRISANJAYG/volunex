@@ -57,7 +57,7 @@ Creates return 201. Reads and updates return 200. Invalid input returns 400, mis
 
 ## Verification
 
-Import `postman/volunex.postman_collection.json` into Postman and run it in order against a fresh database. It sets `profileId` and `listingId` from create responses. Each request asserts its expected status.
+Import `postman/volunex.postman_collection.json` into Postman and run it in order against a fresh database. It sets `profileId` and `listingId` from create responses. Each request asserts its expected status. The collection also includes invalid input, missing records, unknown owners, empty searches, and duplicate email requests.
 
 The automated request checklist builds sample records, exercises every endpoint, checks response fields and update preservation, and covers mixed-case and partial-tag searches, empty results, invalid payloads, duplicate emails, missing records, and existing and unknown owners. It restarts the application to verify persistence. It uses an isolated temporary database and port 18080.
 
@@ -67,4 +67,5 @@ python scripts/verify.py
 ```
 
 The verification script uses `JAVA_HOME` when set, otherwise Java from `PATH`.
-Verified locally with JDK 24.0.1. The Maven build and all 44 HTTP checks passed, including persistence after restart.
+
+Verified locally with JDK 24.0.1. The Maven build and all 55 HTTP checks passed, including persistence after restart.
